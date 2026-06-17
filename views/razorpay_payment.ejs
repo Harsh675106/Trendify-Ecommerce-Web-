@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pay with Razorpay</title>
+</head>
+<body>
+  <h2>Processing Payment...</h2>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    const options = {
+      key: "<%= keyId %>", 
+      amount: "<%= amount * 100 %>", // In paise
+      currency: "INR",
+      name: "Trendify",
+      description: "Order Payment",
+      image: "/title1.png", // optional
+      order_id: "<%= orderId %>",
+      handler: function (response) {
+        // Send the details to your backend
+        fetch("/verify-payment", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_signature: response.razorpay_signature,
+            orderMongoId: "<%= orderMongoId %>"
+          }),
+        })
+          .then((res) => res.text())
+          .then((data) => {
+            document.write(data); // Show final confirmation page
+          })
+          .catch((err) => {
+            alert("Payment verification failed");
+            console.error(err);
+          });
+      },
+      prefill: {
+        name: "<%= name %>",
+        email: "<%= email %>",
+        contact: "<%= phone %>",
+      },
+      theme: {
+        color: "#3399cc",
+      },
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+  </script>
+</body>
+</html>
